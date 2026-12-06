@@ -231,10 +231,11 @@ the local turns on another on December 6, 2026; on each box the 8-bit import is 
 published manifest less its license layer, byte for byte. It did not fit a 16 GB Mac at
 Grux's 16K window: on the 16 GB Mac mini it hit critical memory pressure after 171 of
 Grux 3.3.1's 237 local turns, with a runner footprint peak of 15 GB, read once during
-the run. No Mac with more memory has run it yet, so its fit on a bigger Mac is not
-measured, and 16 GB Macs keep `:4b`; vision was not tested on this build. The training
-gate `:4b` shipped over reads `FAIL: s1 96.21 under floor 97.44` for it. Every number,
-and every place it is worse, is in the
+the run, about 19 minutes before it stopped, so the real peak may be higher. No Mac with
+more memory has run it yet, so its fit on a bigger Mac is not measured, and 16 GB Macs
+keep `:4b`; vision was not tested on this build. The training gate `:4b` shipped over
+reads `FAIL: s1 96.21 under floor 97.44` for it. Every number, and every place it is
+worse, is in the
 [model card](https://github.com/dotcomjack/grux-local#4b-8-bit-opt-in).
 
 **The 2B, rebuilt.** `gruxai.com/grux/grux-local:2b` now points at a new build
