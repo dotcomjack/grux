@@ -219,6 +219,25 @@ reply time there (median 2.10 s against 1.95 s). The training box's gate for it 
 tag it scores below, and DotcomJack waived it for this build. The comparison, case by
 case, is in the [model card](https://github.com/dotcomjack/grux-local#the-4b-round-5).
 
+**4B 8-bit, opt-in.** Since December 6, 2026, `gruxai.com/grux/grux-local:4b-mxfp8`
+serves the current 4B's weights in 8-bit (mxfp8) instead of nvfp4; `:4b` and `latest`
+are unchanged. Scored three times on each build on two Linux training boxes with one
+NVIDIA H200 each, not a Mac, beside the nvfp4 import of the same weights on the same
+box, it got 215, 214 and 214 of 237 on Grux 3.3.1's local turns against 204, and scored
+higher on held-out v3 and v4; on held-out v1, held-out v2 and the S1 suite the two
+builds are not shown to differ, and it is lower on S1's mail triage (16 against 18 of
+20). The S1 suite and held-out v1, v2, v3 and v4 ran on one box on December 5, 2026, and
+the local turns on another on December 6, 2026; on each box the 8-bit import is the
+published manifest less its license layer, byte for byte. It did not fit a 16 GB Mac at
+Grux's 16K window: on the 16 GB Mac mini it hit critical memory pressure after 171 of
+Grux 3.3.1's 237 local turns, with a runner footprint peak of 15 GB, read once during
+the run, about 19 minutes before it stopped, so the real peak may be higher. No Mac with
+more memory has run it yet, so its fit on a bigger Mac is not measured, and 16 GB Macs
+keep `:4b`; vision was not tested on this build. The training gate `:4b` shipped over
+reads `FAIL: s1 96.21 under floor 97.44` for it. Every number, and every place it is
+worse, is in the
+[model card](https://github.com/dotcomjack/grux-local#4b-8-bit-opt-in).
+
 **The 2B, rebuilt.** `gruxai.com/grux/grux-local:2b` now points at a new build
 (manifest `sha256:86255f201bd6...`), trained on round 5 data and run as one GGUF file
 (Q4_K_M) on Ollama's llama.cpp runner instead of MLX. It takes text only: Ollama
