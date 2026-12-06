@@ -223,17 +223,16 @@ case, is in the [model card](https://github.com/dotcomjack/grux-local#the-4b-rou
 serves the current 4B's weights in 8-bit (mxfp8) instead of nvfp4; `:4b` and `latest`
 are unchanged. Scored three times on each build on a Linux training box with an NVIDIA
 H200, not a Mac, against the nvfp4 import of the same weights on the same box, it got
-216 of 237 on Grux 3.3.1's local turns against 203, and scored higher on held-out v3
-and v4; on held-out v1, held-out v2 and the S1 suite the two builds are not shown to
-differ, and it is lower on S1's mail triage (16 against 18 of 20). The local turns ran
-on the first box, whose 8-bit import was not kept, so they are not shown to be on the
-published bytes; the other sets ran on a second box, whose import is the one published.
-It needs more than
-16 GB of memory, so 16 GB Macs keep `:4b`: on the 16 GB Mac mini at num_ctx 16,384 it
-hit critical memory pressure after 171 of Grux 3.3.1's 237 local turns. No Mac with
-more memory has run it yet, and vision was not tested on this build. The training gate
-`:4b` shipped over reads `FAIL: s1 96.21 under floor 97.44` for it. Every number, and
-every place it is worse, is in the
+216 of 237 on Grux 3.3.1's local turns against 203, and scored higher on held-out v3 and
+v4; on held-out v1, held-out v2 and the S1 suite the two builds are not shown to differ,
+and it is lower on S1's mail triage (16 against 18 of 20). The local turns ran on the
+first box, whose 8-bit import was not kept, so they are not shown to be on the published
+bytes; the other sets ran on a second box, whose import is the one published. It needs
+more than 16 GB of memory, so 16 GB Macs keep `:4b`: on the 16 GB Mac mini at num_ctx
+16,384 it hit critical memory pressure after 171 of Grux 3.3.1's 237 local turns. No Mac
+with more memory has run it yet, and vision was not tested on this build. The training
+gate `:4b` shipped over reads `FAIL: s1 96.21 under floor 97.44` for it. Every number,
+and every place it is worse, is in the
 [model card](https://github.com/dotcomjack/grux-local#4b-8-bit-opt-in).
 
 **The 2B, rebuilt.** `gruxai.com/grux/grux-local:2b` now points at a new build
