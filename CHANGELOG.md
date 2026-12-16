@@ -7,6 +7,15 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- **Add a tool server by its web address.** Settings, Models, MCP servers takes an https
+  address. If the server asks you to sign in, your browser opens and the token stays in
+  your Keychain; you can paste a token instead. A new server is saved switched off. Grux
+  speaks Streamable HTTP, current and earlier revisions. The older HTTP plus SSE transport
+  is not supported, and a sign in server that does not let apps register themselves needs
+  a token. Sign in was tested against stand in servers, not yet against a live service.
+
 ## [3.3.1] - 2026-11-12
 
 An empty chat now starts from your Mac. The suggestions under it are built from what is

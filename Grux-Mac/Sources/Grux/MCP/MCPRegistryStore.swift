@@ -22,14 +22,18 @@ struct MCPServerConfig: Codable, Identifiable, Equatable, Sendable {
     // from the Keychain at spawn time and injected into the child process.
     var envKeys: [String]
     var enabled: Bool
+    // Set for a server reached by web address; `command` is then empty. Its
+    // token is in the Keychain, never here.
+    var url: String?
 
-    init(id: UUID = UUID(), name: String, command: String, args: [String] = [], envKeys: [String] = [], enabled: Bool = false) {
+    init(id: UUID = UUID(), name: String, command: String, args: [String] = [], envKeys: [String] = [], enabled: Bool = false, url: String? = nil) {
         self.id = id
         self.name = name
         self.command = command
         self.args = args
         self.envKeys = envKeys
         self.enabled = enabled
+        self.url = url
     }
 
     // decodeIfPresent everywhere (GruxConfig migration style) so a partial or
@@ -42,9 +46,12 @@ struct MCPServerConfig: Codable, Identifiable, Equatable, Sendable {
         args = try c.decodeIfPresent([String].self, forKey: .args) ?? []
         envKeys = try c.decodeIfPresent([String].self, forKey: .envKeys) ?? []
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
+        url = try c.decodeIfPresent(String.self, forKey: .url)
     }
 
     var slug: String { MCPToolNaming.slug(forServerName: name) }
+
+    var tokenAccount: String { "mcp.\(id.uuidString).token" }
 
     func keychainAccount(forEnv key: String) -> String {
         "mcp.\(id.uuidString).env.\(key)"
@@ -87,6 +94,23 @@ final class MCPRegistryStore: ObservableObject {
         return config
     }
 
+    // Adds a server by web address, switched off like any other. A pasted
+    // token or a finished sign in goes straight to the Keychain.
+    @discardableResult
+    func addWeb(name: String, url: URL, token: String = "", signIn: MCPTokenSet? = nil) -> MCPServerConfig {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let config = MCPServerConfig(name: trimmed.isEmpty ? (url.host ?? "Server") : trimmed,
+                                     command: "", url: url.absoluteString)
+        let pasted = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !pasted.isEmpty {
+            _ = CustomEndpointStore.keychainSet(account: config.tokenAccount, value: pasted)
+        }
+        if let signIn { MCPTokens.save(signIn, serverID: config.id) }
+        servers.append(config)
+        scheduleSave()
+        return config
+    }
+
     func update(_ config: MCPServerConfig) {
         guard let idx = servers.firstIndex(where: { $0.id == config.id }) else { return }
         servers[idx] = config
@@ -102,6 +126,7 @@ final class MCPRegistryStore: ObservableObject {
             CustomEndpointStore.keychainDelete(account: config.keychainAccount(forEnv: key))
         }
         CustomEndpointStore.keychainDelete(account: MCPOAuth.tokenAccount(serverID: id))
+        CustomEndpointStore.keychainDelete(account: config.tokenAccount)
         servers.remove(at: idx)
         scheduleSave()
     }

@@ -29,7 +29,9 @@ final class MCPManager: ObservableObject {
 
     @Published private(set) var statuses: [UUID: ServerStatus] = [:]
 
-    private var connections: [UUID: MCPConnection] = [:]
+    private var connections: [UUID: any MCPClientConnection] = [:]
+    // What a web server asked for when it last wanted a sign in.
+    @Published private(set) var signInChallenges: [UUID: String] = [:]
     private var toolsByServer: [UUID: [MCPToolDescriptor]] = [:]
     // Namespaced Claude tool name to (server, raw MCP tool name). Routing
     // through this table (instead of re-parsing names) keeps dispatch correct
@@ -51,8 +53,8 @@ final class MCPManager: ObservableObject {
     func startServer(_ config: MCPServerConfig) {
         stopServer(id: config.id)
         statuses[config.id] = ServerStatus(phase: .starting, toolCount: 0, detail: "")
-        let envValues = MCPRegistryStore.shared.envValues(for: config)
-        let conn = MCPConnection(serverName: config.name, command: config.command, args: config.args, envValues: envValues)
+        signInChallenges[config.id] = nil
+        let conn = makeConnection(config)
         connections[config.id] = conn
         Task { [weak self] in
             do {
@@ -60,9 +62,19 @@ final class MCPManager: ObservableObject {
                 let tools = try await conn.listTools()
                 self?.noteRunning(serverID: config.id, tools: tools)
             } catch {
-                self?.noteFailed(serverID: config.id, message: error.localizedDescription)
+                self?.noteFailed(serverID: config.id, error: error)
             }
         }
+    }
+
+    private func makeConnection(_ config: MCPServerConfig) -> any MCPClientConnection {
+        if let address = config.url, let url = try? MCPWebAddress.normalize(address) {
+            return MCPHTTPConnection(url: url) { force in
+                await MCPTokens.bearer(for: config, forceRefresh: force)
+            }
+        }
+        let envValues = MCPRegistryStore.shared.envValues(for: config)
+        return MCPConnection(serverName: config.name, command: config.command, args: config.args, envValues: envValues)
     }
 
     func stopServer(id: UUID) {
@@ -97,8 +109,12 @@ final class MCPManager: ObservableObject {
         rebuildRoutes()
     }
 
-    private func noteFailed(serverID: UUID, message: String) {
+    private func noteFailed(serverID: UUID, error: Error) {
         guard connections[serverID] != nil else { return }
+        let message = error.localizedDescription
+        if let signIn = error as? MCPSignInRequired {
+            signInChallenges[serverID] = signIn.challenge ?? ""
+        }
         statuses[serverID] = ServerStatus(phase: .failed, toolCount: 0, detail: message)
         toolsByServer[serverID] = nil
         rebuildRoutes()
@@ -181,7 +197,7 @@ final class MCPManager: ObservableObject {
             if let serverConn = connections[route.serverID] {
                 Task { [weak self] in
                     let alive = await serverConn.isReady
-                    if !alive { self?.noteFailed(serverID: route.serverID, message: error.localizedDescription) }
+                    if !alive { self?.noteFailed(serverID: route.serverID, error: error) }
                 }
             }
             return "error: MCP call failed: \(error.localizedDescription)"

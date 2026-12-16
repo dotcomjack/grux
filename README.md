@@ -449,6 +449,10 @@ grux why <feature>         # why a feature says it needs setup
 - **Every command can print itself as a prompt** instead of running, so you can
   hand the job to whichever coding agent you already use rather than translating
   it yourself.
+- **Tool servers by web address.** Paste an MCP server's https address under
+  Settings, Models, MCP servers, sign in through your browser or paste a token,
+  and chat can use its tools. Servers you start as a command on your Mac work as
+  before.
 - **An MCP bridge**, `grux serve`, so an agent that speaks it can drive Grux
   through the same tools you do. Its `grux_shell` tool refuses, at the default
   guarded setting, the commands Approvals holds at the shell. Two of its
