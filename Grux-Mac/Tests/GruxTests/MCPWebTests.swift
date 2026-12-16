@@ -77,6 +77,8 @@ final class MCPWebTests: XCTestCase {
     func testAddressIsTidiedAndUnsafeOnesAreRefused() throws {
         XCTAssertEqual(try MCPWebAddress.normalize("  MCP.Example.com/mcp ").absoluteString, "https://mcp.example.com/mcp")
         XCTAssertEqual(try MCPWebAddress.normalize("http://127.0.0.1:9000/mcp").port, 9000)
+        XCTAssertEqual(try MCPWebAddress.normalize("localhost:3000/mcp").scheme, "http")
+        XCTAssertEqual(MCPRegistryStore.bareToken(" Authorization: Bearer abc "), "abc")
         for bad in ["http://mcp.example.com/mcp", "https://me:pw@example.com", "https://example.com/mcp?api_key=abc", "file:///etc/hosts", ""] {
             XCTAssertThrowsError(try MCPWebAddress.normalize(bad), bad)
         }
@@ -175,6 +177,12 @@ final class MCPWebTests: XCTestCase {
         let connection = MCPHTTPConnection(url: server, session: Stub.session(), bearer: { force in force ? "new" : "old" })
         try await connection.start()
         XCTAssertEqual(Stub.seen.count, 2)
+    }
+
+    func testAHeaderAnnotationOutsidePropertiesDropsTheTool() {
+        let schema = JSONValue.bridged(fromAny: ["type": "object", "properties": ["list": [
+            "type": "array", "items": ["type": "string", "x-mcp-header": "Item"]]]])
+        XCTAssertNil(MCPHTTPConnection.headerAnnotations(schema))
     }
 
     // MARK: Sign in
@@ -296,6 +304,14 @@ final class MCPWebTests: XCTestCase {
     }
 
     // MARK: Registry
+
+    @MainActor
+    func testARestartNeverStartsASwitchedOffServer() {
+        let added = MCPRegistryStore.shared.addWeb(name: "off-\(UUID().uuidString)", url: server)
+        defer { MCPRegistryStore.shared.remove(id: added.id) }
+        MCPManager.shared.restartServer(id: added.id)
+        XCTAssertNil(MCPManager.shared.statuses[added.id])
+    }
 
     @MainActor
     func testAWebServerIsSavedSwitchedOffAndOlderFilesStillLoad() throws {

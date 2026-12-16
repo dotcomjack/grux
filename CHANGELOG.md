@@ -7,6 +7,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-16
+
+Add a tool server to Grux by pasting its web address.
+
 ### Added
 
 - **Add a tool server by its web address.** Settings, Models, MCP servers takes an https
@@ -1560,7 +1564,8 @@ listed because each was a promise the app made and did not keep.
   deliberately unwired. It is declared as unused rather than removed, because it
   is a half-built feature and not a false claim.
 
-[Unreleased]: https://github.com/dotcomjack/grux/compare/v3.3.1...HEAD
+[Unreleased]: https://github.com/dotcomjack/grux/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/dotcomjack/grux/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/dotcomjack/grux/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/dotcomjack/grux/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/dotcomjack/grux/compare/v3.1.0...v3.2.0

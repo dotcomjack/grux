@@ -58,7 +58,11 @@ enum MCPWebAddress {
     /// Tidies what was pasted, then refuses what would leak a secret.
     static func normalize(_ raw: String) throws -> URL {
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !text.isEmpty && !text.contains("://") { text = "https://" + text }
+        if !text.isEmpty && !text.contains("://") {
+            // A server on this Mac almost never has a certificate.
+            let local = isLoopback(URLComponents(string: "https://" + text)?.host)
+            text = (local ? "http://" : "https://") + text
+        }
         guard var parts = URLComponents(string: text), let host = parts.host, !host.isEmpty else {
             throw MCPWebError("That is not a web address.")
         }
@@ -155,6 +159,9 @@ actor MCPHTTPConnection: MCPClientConnection {
             throw signIn
         } catch let network as URLError {
             throw network
+        } catch MCPConnectionError.rpcError(let code, let message) where code == -32020 || code == -32021 {
+            // These two only a current server sends, so the handshake is not the answer.
+            throw MCPConnectionError.rpcError(code: code, message: message)
         } catch {
             try await handshake()
         }
@@ -428,6 +435,13 @@ actor MCPHTTPConnection: MCPClientConnection {
             }
             return true
         }
-        return walk(schema, []) ? found : nil
+        // One anywhere else (items, anyOf) has no argument path, so it is invalid too.
+        func count(_ node: JSONValue) -> Int {
+            if let object = node.objectValue {
+                return (object["x-mcp-header"] == nil ? 0 : 1) + object.values.reduce(0) { $0 + count($1) }
+            }
+            return (node.arrayValue ?? []).reduce(0) { $0 + count($1) }
+        }
+        return walk(schema, []) && count(schema) == found.count ? found : nil
     }
 }

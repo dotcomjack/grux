@@ -53,7 +53,6 @@ final class MCPManager: ObservableObject {
     func startServer(_ config: MCPServerConfig) {
         stopServer(id: config.id)
         statuses[config.id] = ServerStatus(phase: .starting, toolCount: 0, detail: "")
-        signInChallenges[config.id] = nil
         let conn = makeConnection(config)
         connections[config.id] = conn
         Task { [weak self] in
@@ -82,12 +81,14 @@ final class MCPManager: ObservableObject {
             Task { await conn.shutdown() }
         }
         toolsByServer[id] = nil
+        signInChallenges[id] = nil
         statuses[id] = ServerStatus(phase: .stopped, toolCount: 0, detail: "")
         rebuildRoutes()
     }
 
     func restartServer(id: UUID) {
-        guard let config = MCPRegistryStore.shared.server(id: id) else { return }
+        // A switched off server stays off, whoever asks.
+        guard let config = MCPRegistryStore.shared.server(id: id), config.enabled else { return }
         startServer(config)
     }
 

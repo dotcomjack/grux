@@ -101,7 +101,7 @@ final class MCPRegistryStore: ObservableObject {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let config = MCPServerConfig(name: trimmed.isEmpty ? (url.host ?? "Server") : trimmed,
                                      command: "", url: url.absoluteString)
-        let pasted = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        let pasted = Self.bareToken(token)
         if !pasted.isEmpty {
             _ = CustomEndpointStore.keychainSet(account: config.tokenAccount, value: pasted)
         }
@@ -109,6 +109,18 @@ final class MCPRegistryStore: ObservableObject {
         servers.append(config)
         scheduleSave()
         return config
+    }
+
+    /// People paste the whole header; the connection adds "Bearer" itself.
+    nonisolated static func bareToken(_ raw: String) -> String {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.lowercased().hasPrefix("authorization:") {
+            text = String(text.dropFirst(14)).trimmingCharacters(in: .whitespaces)
+        }
+        if text.lowercased().hasPrefix("bearer ") {
+            text = String(text.dropFirst(7)).trimmingCharacters(in: .whitespaces)
+        }
+        return text
     }
 
     func update(_ config: MCPServerConfig) {

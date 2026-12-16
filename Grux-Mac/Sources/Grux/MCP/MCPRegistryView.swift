@@ -34,6 +34,9 @@ struct MCPServersSection: View {
     @State private var challenge: String? = nil
     @State private var work: Task<Void, Never>? = nil
     @State private var rowWork: [UUID: Task<Void, Never>] = [:]
+    // Why a saved server's sign in failed, and the token typed in its place.
+    @State private var rowError: [UUID: String] = [:]
+    @State private var rowToken: [UUID: String] = [:]
 
     var body: some View {
         Section("MCP servers") {
@@ -44,6 +47,9 @@ struct MCPServersSection: View {
 
             ForEach(store.servers) { server in
                 serverRow(server)
+                if let why = rowError[server.id], server.enabled, manager.signInChallenges[server.id] != nil {
+                    rowRepair(server, why: why)
+                }
             }
 
             if adding {
@@ -79,7 +85,7 @@ struct MCPServersSection: View {
 
             Spacer()
 
-            if server.url != nil, manager.signInChallenges[server.id] != nil {
+            if server.url != nil, server.enabled, manager.signInChallenges[server.id] != nil {
                 Button(rowWork[server.id] == nil ? "Sign in" : "Cancel sign in") { signInAgain(server) }
                     .controlSize(.small)
             }
@@ -122,6 +128,31 @@ struct MCPServersSection: View {
         .padding(.vertical, 2)
     }
 
+    private func rowRepair(_ server: MCPServerConfig, why: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(why, systemImage: "exclamationmark.triangle.fill")
+                .font(GruxType.caption).foregroundStyle(GruxTheme.warnAmber)
+            HStack(spacing: 8) {
+                SecureField("Token", text: Binding(
+                    get: { rowToken[server.id] ?? "" },
+                    set: { rowToken[server.id] = $0 }))
+                    .textFieldStyle(.roundedBorder)
+                Button("Use a token") { replaceToken(server) }
+                    .controlSize(.small)
+                    .disabled(MCPRegistryStore.bareToken(rowToken[server.id] ?? "").isEmpty)
+            }
+        }
+    }
+
+    private func replaceToken(_ server: MCPServerConfig) {
+        let token = MCPRegistryStore.bareToken(rowToken[server.id] ?? "")
+        CustomEndpointStore.keychainDelete(account: MCPOAuth.tokenAccount(serverID: server.id))
+        _ = CustomEndpointStore.keychainSet(account: server.tokenAccount, value: token)
+        rowToken[server.id] = nil
+        rowError[server.id] = nil
+        manager.restartServer(id: server.id)
+    }
+
     private func dotColor(_ phase: MCPManager.ServerStatus.Phase) -> Color {
         switch phase {
         case .stopped: return Color.secondary.opacity(0.4)
@@ -157,8 +188,10 @@ struct MCPServersSection: View {
             .labelsHidden()
             .disabled(work != nil)
 
+            fieldLabel("Name")
             TextField("Name", text: $newName, prompt: Text("GitHub"))
                 .textFieldStyle(.roundedBorder)
+                .labelsHidden()
 
             if kind == .web {
                 webFields
@@ -186,6 +219,10 @@ struct MCPServersSection: View {
         .padding(.vertical, 4)
     }
 
+    private func fieldLabel(_ text: String) -> some View {
+        Text(text).font(GruxType.caption).foregroundStyle(GruxTheme.textSecondary)
+    }
+
     @ViewBuilder private var commandFields: some View {
         TextField("Command", text: $newCommand, prompt: Text("npx, uvx or /usr/local/bin/server"))
             .textFieldStyle(.roundedBorder)
@@ -196,8 +233,10 @@ struct MCPServersSection: View {
     }
 
     @ViewBuilder private var webFields: some View {
+        fieldLabel("Address")
         TextField("Address", text: $newAddress, prompt: Text("https://mcp.example.com/mcp"))
             .textFieldStyle(.roundedBorder)
+            .labelsHidden()
             .disabled(work != nil)
             .onChange(of: newAddress) { _, _ in
                 challenge = nil
@@ -208,7 +247,7 @@ struct MCPServersSection: View {
                 .textFieldStyle(.roundedBorder)
         } else if challenge != nil {
             Text("This server asks you to sign in. Your browser opens, and the token stays in your Keychain.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(GruxType.caption).foregroundStyle(GruxTheme.textSecondary)
         }
     }
 
@@ -222,6 +261,7 @@ struct MCPServersSection: View {
             Button(challenge == nil ? "Add server" : "Sign in and add") {
                 if challenge == nil { check() } else { signInAndAdd() }
             }
+            .buttonStyle(.borderedProminent)
             .controlSize(.small)
             .disabled(empty || work != nil)
             Button("Use a token") {
@@ -307,6 +347,7 @@ struct MCPServersSection: View {
         guard let text = server.url, let url = try? MCPWebAddress.normalize(text) else { return }
         let asked = manager.signInChallenges[server.id]
         let previous = MCPTokens.signedIn(serverID: server.id)?.scope
+        rowError[server.id] = nil
         rowWork[server.id] = Task {
             do {
                 let tokens = try await MCPOAuth.signIn(server: url, challenge: asked, previousScope: previous) { page in
@@ -319,7 +360,7 @@ struct MCPServersSection: View {
                 manager.restartServer(id: server.id)
             } catch {
                 if !Task.isCancelled {
-                    NSLog("[MCP] sign in failed: %@", error.localizedDescription)
+                    rowError[server.id] = error.localizedDescription
                 }
             }
             rowWork[server.id] = nil
