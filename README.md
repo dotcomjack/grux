@@ -66,7 +66,7 @@ Star the repository on GitHub, and watch its releases to hear about new versions
 > Mac with 24 GB or more).
 > [How it was trained and measured](#grux-local).
 
-**Status: shipping, currently 3.3.1.** 37 features ship in 14 surfaces, and a command line drives all of them. 25 are
+**Status: shipping, currently 3.4.** 37 features ship in 14 surfaces, and a command line drives all of them. 25 are
 core and 12 are labs: real, but rough at the edges, and labelled so. Those are
 two different counts on purpose. A feature is a capability the app has; a surface
 is a place to open. 3.0 folded nine things into where they belonged, so the list
@@ -283,7 +283,7 @@ so a web search opens Google in Chrome.
 
 ## Install
 
-**[Download Grux AI 3.3.1 for Apple silicon](https://github.com/dotcomjack/grux/releases/latest/download/Grux.dmg)** (Grux.dmg, 28 MB, macOS 14 or later)
+**[Download Grux AI 3.4 for Apple silicon](https://github.com/dotcomjack/grux/releases/latest/download/Grux.dmg)** (Grux.dmg, 28 MB, macOS 14 or later)
 
 1. Open `Grux.dmg`.
 2. Drag Grux into Applications.
@@ -449,6 +449,10 @@ grux why <feature>         # why a feature says it needs setup
 - **Every command can print itself as a prompt** instead of running, so you can
   hand the job to whichever coding agent you already use rather than translating
   it yourself.
+- **Tool servers by web address.** Paste an MCP server's https address under
+  Settings, Models, MCP servers, sign in through your browser or paste a token,
+  and chat can use its tools. Servers you start as a command on your Mac work as
+  before.
 - **An MCP bridge**, `grux serve`, so an agent that speaks it can drive Grux
   through the same tools you do. Its `grux_shell` tool refuses, at the default
   guarded setting, the commands Approvals holds at the shell. Two of its

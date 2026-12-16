@@ -7,6 +7,19 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-16
+
+Add a tool server to Grux by pasting its web address.
+
+### Added
+
+- **Add a tool server by its web address.** Settings, Models, MCP servers takes an https
+  address. If the server asks you to sign in, your browser opens and the token stays in
+  your Keychain; you can paste a token instead. A new server is saved switched off. Grux
+  speaks Streamable HTTP, current and earlier revisions. The older HTTP plus SSE transport
+  is not supported, and a sign in server that does not let apps register themselves needs
+  a token. Sign in was tested against stand in servers, not yet against a live service.
+
 ## [3.3.1] - 2026-11-12
 
 An empty chat now starts from your Mac. The suggestions under it are built from what is
@@ -1551,7 +1564,8 @@ listed because each was a promise the app made and did not keep.
   deliberately unwired. It is declared as unused rather than removed, because it
   is a half-built feature and not a false claim.
 
-[Unreleased]: https://github.com/dotcomjack/grux/compare/v3.3.1...HEAD
+[Unreleased]: https://github.com/dotcomjack/grux/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/dotcomjack/grux/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/dotcomjack/grux/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/dotcomjack/grux/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/dotcomjack/grux/compare/v3.1.0...v3.2.0
