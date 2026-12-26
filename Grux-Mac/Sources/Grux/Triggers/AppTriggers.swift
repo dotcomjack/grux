@@ -1603,7 +1603,7 @@ enum AppTriggers {
         // Turning either feature on presents a modal dialog, and a modal is a
         // mouse gesture by construction. Same reasoning that produced
         // fire-mic-mute directly above: a feature whose only trigger is a click
-        // cannot be verified by this app's owner, and a consent gate that has
+        // cannot be verified without a person, and a consent gate that has
         // never been seen working is a consent gate nobody should trust.
         //
         // Each writes mic-status.json after the dialog closes, so the ANSWER is

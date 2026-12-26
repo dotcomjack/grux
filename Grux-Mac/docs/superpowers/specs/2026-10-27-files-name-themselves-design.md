@@ -227,8 +227,8 @@ A private harness under `Grux-Mac/factory/eval/file-naming/`. `factory/` is excl
 
 1. Build on the 16 GB test Mac (`swift build -c release` through `build.sh` with the open shim). Copy to the MacBook, sign with the pinned identity, install over `/Applications/Grux.app`.
 2. Write `~/.grux/config.json` so Grux opens past first run, on the loopback Ollama with `gruxai.com/grux/grux-local:4b` (pulled 2026-10-27) and `fileNamingEnabled: true`.
-3. macOS asks once for access to the Documents and Downloads folders. The owner says "click Allow" with Voice Control. That step is his: present, offer the phrase, pause, verify by `fire-file-naming-status`.
-4. Take a real keyboard screenshot of a synthetic invoice page (Cmd-Shift-3 through screen control, or the owner's Voice Control "press command shift 3").
+3. macOS asks once for access to the Documents and Downloads folders. That click is the owner's: present, pause, verify by `fire-file-naming-status`.
+4. Take a real keyboard screenshot of a synthetic invoice page (Cmd-Shift-3 through screen control).
 5. Show the Documents folder in Finder: the screenshot is named from its content. Then the Undo from Settings.
 
 ## Left to the builder

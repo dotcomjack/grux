@@ -3,8 +3,8 @@ import XCTest
 
 /// THE STATUS FILE EXISTS SO A CALLER CAN ASSERT INSTEAD OF SLEEPING AND HOPING.
 ///
-/// It was written for exactly that reason: this app's owner has limited
-/// mobility, so "click the orb and look" is not a test plan. A file that reports
+/// It was written for exactly that reason: "click the orb and look" is not a
+/// test plan. A file that reports
 /// the state from BEFORE the change it was asked about is worse than no file,
 /// because a caller trusts it.
 ///
