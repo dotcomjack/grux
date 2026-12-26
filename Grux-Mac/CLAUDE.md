@@ -310,9 +310,9 @@ All under `~/.grux/`:
 **The chat triggers** (`Triggers/ChatTriggers.swift`, SWEEP-12) act on the Chat most recently put in a window, through `ChatView.perform`: the same functions the Show earlier row and the Latest chip run. `chat-status.json` is written atomically after the view settles, with `chatOpen`, `totalMessages`, `shownCount`, `followsLatest`, `latestChipUp` (the chip's own state), `topVisibleMessageId`, `scrollOffset`, `scrollMax`, `transcriptWidth` and `writtenAt`. With no Chat open it says `chatOpen: false`.
 
 **Why the listening triggers exist.** Enabling ambient mode or the wake word puts
-up a modal consent dialog, and a modal is a mouse gesture by construction. This
-app's owner has limited mobility, so a gate whose only path is a click is a gate
-that can never be verified. Each trigger writes `mic-status.json` after the
+up a modal consent dialog, and a modal is a mouse gesture by construction. A gate
+whose only path is a click can never be verified without a person at the screen.
+Each trigger writes `mic-status.json` after the
 dialog closes, so the ANSWER is assertable rather than assumed: declining leaves
 `ambientEnabledPreference` where it was and records nothing.
 

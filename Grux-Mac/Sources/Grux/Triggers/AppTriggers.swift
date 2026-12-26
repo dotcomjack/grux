@@ -1576,8 +1576,8 @@ enum AppTriggers {
         //
         // Added while fixing a bug where MUTED left the device held: a mute that
         // can only be triggered by clicking an orb cannot be verified without a
-        // person, and this app's owner has limited mobility, so "just click it"
-        // is not a test plan OR an acceptable only-path for the feature itself.
+        // person, so "just click it" is not a test plan OR an acceptable
+        // only-path for the feature itself.
         // Writes a status file so a caller can assert the result rather than
         // sleeping and hoping.
         let fireMicMute = dir.appendingPathComponent("fire-mic-mute")
