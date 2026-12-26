@@ -339,7 +339,7 @@ enum ScreenControlTool {
     /// The mechanics of the loop. Screenshot + OCR a baseline, act EXACTLY ONCE,
     /// then re-screenshot with backoff until the expected effect shows or the
     /// polls run out. The single act is load-bearing safety: this whole feature
-    /// exists so a mobility-first operator does not get a silently mis-fired
+    /// exists so a voice-driven operator does not get a silently mis-fired
     /// action, and re-firing to "make sure" would be the exact catastrophe.
     @MainActor
     private static func actAndConfirm(expectation: ScreenControlVerifier.Expectation,

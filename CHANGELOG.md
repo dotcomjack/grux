@@ -1243,7 +1243,7 @@ what this release is.
 
 - **The microphone status file reported the state from before the change.** It
   is there so a caller can assert instead of sleeping and hoping, which matters
-  because this app's owner cannot click an orb to check. It was written the
+  because nobody should have to click an orb to check. It was written the
   instant mute returned, while the meeting it had just asked to stop was still
   stopping, so it reported a live capture after every successful mute. It also
   answered "is ambient turned on" with "is ambient running right now", which are
