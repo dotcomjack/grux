@@ -9,7 +9,7 @@ import Foundation
 // This is the actuation half of screen agency. `read_screen` (VisionTool) is
 // the perception half: it tells Grux WHAT is on screen. This engine lets Grux
 // DO something about it. Together with the existing shell + filesystem tools
-// that closes the loop for a mobility-first operator who drives the machine by
+// that closes the loop for an operator who drives the machine by
 // voice: see it, decide, act, without a hand on the mouse.
 //
 // Everything here is coordinate-first and deterministic. It posts real HID

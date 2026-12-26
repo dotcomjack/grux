@@ -6,7 +6,7 @@ Status: APPROVED 2026-06-06 (the owner: "build all of it"). Builds on the shippe
 
 Make the cockpit safe and pleasant to operate: two-tap confirmed actions, real
 feedback, and the context to act, on both the Mac Empire grid and the GruxPhone
-Ops tab. Improve CX for a low-mobility operator (misfire-proof, legible, fast).
+Ops tab. Improve CX for a hands-free operator (misfire-proof, legible, fast).
 
 ## Scope (all approved)
 

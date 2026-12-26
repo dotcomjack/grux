@@ -97,7 +97,7 @@ struct SocialOpsCockpitView: View {
                     .foregroundStyle(pillForeground(status))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 11)   // comfortable tap target (low-mobility)
+                    .padding(.vertical, 11)   // comfortable tap target
                     .background(pillColor(status), in: Capsule())
                 if let last = store.lastActionByCell[id], !last.isEmpty {
                     Text(last)
