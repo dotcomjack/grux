@@ -438,14 +438,14 @@ ln -s /Applications/Grux.app/Contents/MacOS/grux-cli ~/.local/bin/grux
 ```
 
 ```sh
-grux setup                 # the whole first run, unattended
+grux setup                 # the whole first run; permission dialogs need a person
 grux status --json         # what is configured, what is missing
 grux doctor                # what is wrong, and what to do about it
 grux why <feature>         # why a feature says it needs setup
 ```
 
-- **Every command runs unattended.** A flag for every choice and JSON on every
-  read, so nothing hangs waiting for a prompt an agent cannot see.
+- **Built to run unattended.** A flag for every choice and JSON on every
+  read. Some shell commands and macOS permissions still need a person.
 - **Every command can print itself as a prompt** instead of running, so you can
   hand the job to whichever coding agent you already use rather than translating
   it yourself.
@@ -461,7 +461,7 @@ grux why <feature>         # why a feature says it needs setup
   shell steps skip the shell checks. On the command line, `grux shell` asks you
   to type run before every command, unless you pass `--yes`.
 - **Reads answer with Grux closed.** They come from files on disk. Writes go over
-  a Unix socket at `0600`, so Grux still opens no network port.
+  a Unix socket at `0600`, so the command line needs no network port.
 
 The full surface, every command and every exit code, is in
 [Grux-Mac/docs/cli-grammar.md](Grux-Mac/docs/cli-grammar.md).
@@ -568,7 +568,7 @@ provider they belong to.
 ## Permissions, and what each one buys
 
 Grux asks for a lot, because it does a lot. Every one of these is optional, every
-one is requested only when you first use the feature that needs it, and refusing
+one is asked for in setup or when you first use the feature that needs it, and refusing
 one disables exactly that feature and nothing else.
 
 Nine permissions under eight macOS switches: System audio capture is the same Screen & System Audio Recording switch as Screen Recording, so Settings, General lists eight rows.
@@ -631,6 +631,10 @@ against.
   Meetings never do.
 - **Read aloud with ElevenLabs.** With an ElevenLabs key saved, the text of each
   reply Grux reads aloud goes to api.elevenlabs.io.
+- **A daily update check.** Once a day Grux asks GitHub's public release page
+  whether a newer version exists. You can turn it off.
+- **Research searches with Brave.** With your own Brave Search key, a search
+  sends your question to Brave Search.
 - **Everything the model reads from disk is logged** to
   `~/Library/Application Support/Grux/fs-audit.log`, including the denials. You
   can read it at any time and it is plain text.
