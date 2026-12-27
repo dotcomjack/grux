@@ -445,7 +445,8 @@ grux why <feature>         # why a feature says it needs setup
 ```
 
 - **Built to run unattended.** A flag for every choice and JSON on every
-  read. Some shell commands and macOS permissions still need a person.
+  read. Pasting a key, some shell commands and macOS permissions still need a
+  person.
 - **Every command can print itself as a prompt** instead of running, so you can
   hand the job to whichever coding agent you already use rather than translating
   it yourself.
@@ -568,7 +569,7 @@ provider they belong to.
 ## Permissions, and what each one buys
 
 Grux asks for a lot, because it does a lot. Every one of these is optional, and
-refusing one disables exactly the feature that needs it and nothing else.
+the table shows what refusing each one costs you.
 
 Nine permissions under eight macOS switches: System audio capture is the same Screen & System Audio Recording switch as Screen Recording, so Settings, General lists eight rows.
 Of the nine, only five are required by anything at all. The other four are asked for by a
