@@ -567,9 +567,8 @@ provider they belong to.
 
 ## Permissions, and what each one buys
 
-Grux asks for a lot, because it does a lot. Every one of these is optional, every
-one is asked for in setup or when you first use the feature that needs it, and refusing
-one disables exactly that feature and nothing else.
+Grux asks for a lot, because it does a lot. Every one of these is optional, and
+refusing one disables exactly the feature that needs it and nothing else.
 
 Nine permissions under eight macOS switches: System audio capture is the same Screen & System Audio Recording switch as Screen Recording, so Settings, General lists eight rows.
 Of the nine, only five are required by anything at all. The other four are asked for by a
@@ -634,7 +633,7 @@ against.
 - **A daily update check.** Once a day Grux asks GitHub's public release page
   whether a newer version exists. You can turn it off.
 - **Research searches with Brave.** With your own Brave Search key, a search
-  sends your question to Brave Search.
+  sends its query to Brave Search.
 - **Everything the model reads from disk is logged** to
   `~/Library/Application Support/Grux/fs-audit.log`, including the denials. You
   can read it at any time and it is plain text.
